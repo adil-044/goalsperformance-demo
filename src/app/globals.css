@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --burgundy: #801416;
+  --burgundy-soft: #9a2a2c;
+  --ink: #1a1a1a;
+  --paper: #f7f4f1;
+  --mist: #e8e2dd;
+  --charcoal: #141414;
+  --white: #ffffff;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Never leave Framer Motion initial states invisible */
+  [style*="opacity:0"],
+  [style*="opacity: 0"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Poppins, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--burgundy) 22%, white);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 3px;
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-[0.7rem] font-medium uppercase tracking-[0.22em] text-burgundy;
+  }
+
+  .section-pad {
+    @apply px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24;
+  }
+
+  .site-wrap {
+    @apply mx-auto w-full max-w-site;
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-burgundy px-5 py-2.5 text-sm font-medium tracking-wide text-white transition hover:bg-burgundy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-ink/15 bg-white px-5 py-2.5 text-sm font-medium tracking-wide text-ink transition hover:border-ink/30 hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy;
+  }
+
+  .btn-ghost {
+    @apply inline-flex min-h-11 items-center justify-center gap-1 text-sm font-medium text-ink/70 underline-offset-4 transition hover:text-ink hover:underline;
+  }
+
+  .tick-rule {
+    position: relative;
+    height: 1px;
+    background: var(--mist);
+  }
+
+  .tick-rule::before,
+  .tick-rule::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    width: 1px;
+    height: 7px;
+    background: var(--burgundy);
+  }
+
+  .tick-rule::before {
+    left: 0;
+  }
+
+  .tick-rule::after {
+    right: 0;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .field-input {
+    @apply w-full min-h-11 rounded-sm border border-mist bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/40 transition focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy/20;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-sm text-burgundy;
+  }
+}
+
+/* Warm photo grade shared across facility imagery */
+.photo-grade {
+  filter: saturate(0.88) contrast(1.04);
+}
+
+/* Sticky book bar offset */
+body.has-sticky-bar {
+  padding-bottom: 4.5rem;
+}
+
+@media (min-width: 768px) {
+  body.has-sticky-bar {
+    padding-bottom: 0;
+  }
+}

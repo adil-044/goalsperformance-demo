@@ -3,13 +3,18 @@
 @tailwind utilities;
 
 :root {
+  --obsidian: #0b0b0d;
+  --obsidian-raised: #121216;
+  --bone: #f4f1ec;
+  --bone-muted: #bdb6ae;
   --burgundy: #801416;
-  --burgundy-soft: #9a2a2c;
-  --ink: #1a1a1a;
-  --paper: #f7f4f1;
-  --mist: #e8e2dd;
-  --charcoal: #141414;
-  --white: #ffffff;
+  --burgundy-hover: #b01e22;
+  --burgundy-deep: #5c0e10;
+  --rose: #e8b4b5;
+  --ink: #121212;
+  --stone: #57514c;
+  --hairline: rgba(244, 241, 236, 0.14);
+  --header-h: 4.5rem;
 }
 
 html {
@@ -21,69 +26,109 @@ html {
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  /* Never leave Framer Motion initial states invisible */
-  [style*="opacity:0"],
-  [style*="opacity: 0"] {
+  /* Ensure GSAP never leaves editorial content clipped or stacked invisibly */
+  [data-chapter-panel],
+  [data-chapter-photo],
+  [data-hero-line],
+  [data-hero-eyebrow],
+  [data-hero-badge],
+  [data-hero-sub],
+  [data-hero-ctas] {
     opacity: 1 !important;
     transform: none !important;
+    clip-path: none !important;
   }
 }
 
 body {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--obsidian);
+  color: var(--bone);
   font-family: Poppins, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--burgundy) 22%, white);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--burgundy) 35%, white);
+  color: var(--obsidian);
 }
 
 :focus-visible {
-  outline: 2px solid var(--burgundy);
+  outline: 2px solid var(--rose);
   outline-offset: 3px;
 }
 
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100%;
+  z-index: 100;
+  border-radius: 999px;
+  background: var(--bone);
+  color: var(--obsidian);
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
 @layer components {
-  .eyebrow {
-    @apply text-[0.7rem] font-medium uppercase tracking-[0.22em] text-burgundy;
+  .site-wrap {
+    @apply mx-auto w-full max-w-site px-5 sm:px-8 lg:px-10;
   }
 
   .section-pad {
-    @apply px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24;
+    @apply py-16 sm:py-20 lg:py-28;
   }
 
-  .site-wrap {
-    @apply mx-auto w-full max-w-site;
+  .eyebrow {
+    @apply text-[0.75rem] font-medium uppercase tracking-index text-rose;
+  }
+
+  .index-label {
+    @apply text-[0.75rem] font-medium uppercase tracking-index text-bone-muted;
+  }
+
+  .display-heading {
+    @apply font-display text-[clamp(2.5rem,6vw,6.5rem)] font-extrabold uppercase leading-[0.9] tracking-tight;
   }
 
   .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-burgundy px-5 py-2.5 text-sm font-medium tracking-wide text-white transition hover:bg-burgundy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-burgundy px-6 py-3 text-sm font-medium tracking-wide text-bone transition hover:bg-burgundy-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-ink/15 bg-white px-5 py-2.5 text-sm font-medium tracking-wide text-ink transition hover:border-ink/30 hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-bone/20 bg-transparent px-6 py-3 text-sm font-medium tracking-wide text-bone transition hover:border-bone/40 hover:bg-bone/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose;
   }
 
   .btn-ghost {
-    @apply inline-flex min-h-11 items-center justify-center gap-1 text-sm font-medium text-ink/70 underline-offset-4 transition hover:text-ink hover:underline;
+    @apply inline-flex min-h-11 items-center justify-center gap-1 text-sm font-medium text-bone/80 underline-offset-4 transition hover:text-bone hover:underline;
+  }
+
+  .btn-on-bone {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-burgundy px-6 py-3 text-sm font-medium tracking-wide text-bone transition hover:bg-burgundy-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .field-input {
+    @apply w-full min-h-11 rounded-sm border border-stone/20 bg-white px-3 py-2.5 text-base text-ink placeholder:text-stone/50 transition focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy/20;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-sm text-burgundy;
   }
 
   .tick-rule {
     position: relative;
     height: 1px;
-    background: var(--mist);
+    background: currentColor;
+    opacity: 0.2;
   }
 
   .tick-rule::before,
@@ -104,31 +149,33 @@ body {
     right: 0;
   }
 
-  .field-label {
-    @apply mb-1.5 block text-sm font-medium text-ink;
+  .photo-grade {
+    filter: saturate(0.86) contrast(1.05) brightness(0.96);
   }
 
-  .field-input {
-    @apply w-full min-h-11 rounded-sm border border-mist bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/40 transition focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy/20;
-  }
-
-  .field-error {
-    @apply mt-1.5 text-sm text-burgundy;
+  .grain-overlay {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
   }
 }
 
-/* Warm photo grade shared across facility imagery */
-.photo-grade {
-  filter: saturate(0.88) contrast(1.04);
-}
-
-/* Sticky book bar offset */
+/* Sticky book bar offset — only when bar is shown */
 body.has-sticky-bar {
-  padding-bottom: 4.5rem;
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 768px) {
   body.has-sticky-bar {
     padding-bottom: 0;
   }
+}
+
+/* Scroll margin for fixed header */
+[id] {
+  scroll-margin-top: calc(var(--header-h) + 0.75rem);
 }

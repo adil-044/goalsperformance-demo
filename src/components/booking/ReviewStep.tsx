@@ -1,82 +1,108 @@
 "use client";
 
-import type { BookingService, ContactMethod, GoalChip } from "@/lib/services";
-import { formatDisplayDate, formatTimeLabel, parseDateKey } from "@/lib/booking";
+import type { BookingDraft } from "@/lib/booking";
+import { getService } from "@/lib/services";
+import { addMinutesToTime, formatDisplayDate, formatTimeLabel } from "@/lib/time";
 
 interface ReviewStepProps {
-  service: BookingService;
-  dateKey: string;
-  time: string;
-  name: string;
-  goal: GoalChip | null;
-  contactMethod: ContactMethod | null;
-  contactValue: string;
+  idPrefix: string;
+  draft: BookingDraft;
+  submitting: boolean;
+  onEdit: (step: number) => void;
   onBack: () => void;
   onConfirm: () => void;
 }
 
+function Row({
+  label,
+  value,
+  onEdit,
+}: {
+  label: string;
+  value: string;
+  onEdit: () => void;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-3 border-b border-stone/10 py-3">
+      <div className="min-w-0">
+        <p className="text-xs uppercase tracking-index text-stone">{label}</p>
+        <p className="mt-1 text-sm text-ink">{value}</p>
+      </div>
+      <button
+        type="button"
+        className="shrink-0 text-sm font-medium text-burgundy underline-offset-2 hover:underline"
+        onClick={onEdit}
+      >
+        Edit
+      </button>
+    </div>
+  );
+}
+
 export function ReviewStep({
-  service,
-  dateKey,
-  time,
-  name,
-  goal,
-  contactMethod,
-  contactValue,
+  draft,
+  submitting,
+  onEdit,
   onBack,
   onConfirm,
 }: ReviewStepProps) {
-  const date = parseDateKey(dateKey);
-  const contactLabel =
-    contactMethod === "instagram"
-      ? `Instagram ${contactValue.startsWith("@") ? contactValue : `@${contactValue}`}`
-      : contactValue;
-
-  const rows = [
-    { label: "Service", value: service.name },
-    { label: "Duration", value: service.durationLabel },
-    { label: "Date", value: formatDisplayDate(date) },
-    { label: "Time", value: formatTimeLabel(time) },
-    { label: "Name", value: name },
-    { label: "Goal", value: goal ?? "—" },
-    { label: "Contact", value: contactLabel },
-  ];
+  if (!draft.serviceId || !draft.dateKey || !draft.time || !draft.goal) {
+    return null;
+  }
+  const service = getService(draft.serviceId);
+  const end = addMinutesToTime(draft.time, service.durationMinutes);
+  const isReschedule = draft.mode === "reschedule";
 
   return (
     <div>
-      <h3 className="font-serif text-xl font-medium text-ink">
-        Review and confirm
-      </h3>
-      <p className="mt-1 text-sm text-ink/60">
-        Check everything looks right, then confirm your booking.
-      </p>
+      <Row
+        label="Service"
+        value={`${service.name} · ${service.durationLabel} · ${service.format}`}
+        onEdit={() => onEdit(isReschedule ? 2 : 1)}
+      />
+      <Row
+        label="Date"
+        value={formatDisplayDate(draft.dateKey)}
+        onEdit={() => onEdit(2)}
+      />
+      <Row
+        label="Time"
+        value={`${formatTimeLabel(draft.time)} – ${formatTimeLabel(end)} (Eastern)`}
+        onEdit={() => onEdit(3)}
+      />
+      <Row
+        label="Location"
+        value={service.isOnline ? "Online" : "Cambridge, ON (Hespeler)"}
+        onEdit={() => onEdit(isReschedule ? 2 : 1)}
+      />
+      {!isReschedule && (
+        <>
+          <Row label="Name" value={draft.name} onEdit={() => onEdit(4)} />
+          <Row label="Goal" value={draft.goal} onEdit={() => onEdit(4)} />
+          {draft.notes.trim() && (
+            <Row label="Notes" value={draft.notes} onEdit={() => onEdit(4)} />
+          )}
+        </>
+      )}
 
-      <dl className="mt-5 divide-y divide-mist border border-mist">
-        {rows.map((row) => (
-          <div
-            key={row.label}
-            className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
-          >
-            <dt className="text-xs uppercase tracking-[0.14em] text-ink/45">
-              {row.label}
-            </dt>
-            <dd className="text-sm font-medium text-ink sm:text-right">
-              {row.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {isReschedule && (
+        <p className="mt-4 text-sm text-stone">
+          After confirming, download an updated calendar file — previously
+          downloaded files won’t update automatically.
+        </p>
+      )}
 
-      <p className="mt-4 text-xs text-ink/50">
-        Demo booking: this preview doesn&apos;t send or save anything.
-      </p>
-
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <button type="button" className="btn-ghost" onClick={onBack}>
-          ← Back
+      <div className="mt-6 flex flex-wrap justify-between gap-3">
+        <button type="button" className="btn-secondary text-ink" onClick={onBack}>
+          Back
         </button>
-        <button type="button" className="btn-primary" onClick={onConfirm}>
-          Confirm booking
+        <button
+          type="button"
+          className="btn-on-bone"
+          disabled={submitting}
+          onClick={onConfirm}
+        >
+          {submitting ? "Confirming…" : isReschedule ? "Confirm new time" : "Confirm booking"}
         </button>
       </div>
     </div>

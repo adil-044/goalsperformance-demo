@@ -1,211 +1,153 @@
 "use client";
 
 import { useState } from "react";
-import {
-  GOAL_CHIPS,
-  type ContactMethod,
-  type GoalChip,
-} from "@/lib/services";
-import type { BookingState } from "./BookingFlow";
+import { GOAL_CHIPS, type GoalChip } from "@/lib/services";
 
 interface DetailsStepProps {
+  idPrefix: string;
   name: string;
   goal: GoalChip | null;
-  contactMethod: ContactMethod | null;
-  contactValue: string;
-  onChange: (patch: Partial<BookingState>) => void;
+  notes: string;
+  onChange: (patch: {
+    name?: string;
+    goal?: GoalChip | null;
+    notes?: string;
+  }) => void;
   onBack: () => void;
   onNext: () => void;
 }
 
 export function DetailsStep({
+  idPrefix,
   name,
   goal,
-  contactMethod,
-  contactValue,
+  notes,
   onChange,
   onBack,
   onNext,
 }: DetailsStepProps) {
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{ name?: string; goal?: string }>({});
 
   const validate = () => {
-    const next: Record<string, string> = {};
-    if (!name.trim()) next.name = "Please enter your name.";
-    if (!goal) next.goal = "Please choose a main goal.";
-    if (!contactMethod) next.contactMethod = "Please choose a contact method.";
-    if (!contactValue.trim()) {
-      next.contactValue =
-        contactMethod === "instagram"
-          ? "Please enter your Instagram handle."
-          : contactMethod === "email"
-            ? "Please enter your email."
-            : "Please enter your preferred contact.";
-    } else if (
-      contactMethod === "email" &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactValue.trim())
-    ) {
-      next.contactValue = "Please enter a valid email address.";
-    } else if (
-      contactMethod === "instagram" &&
-      !/^@?[A-Za-z0-9._]{2,30}$/.test(contactValue.trim())
-    ) {
-      next.contactValue = "Please enter a valid Instagram handle.";
+    const next: { name?: string; goal?: string } = {};
+    const trimmed = name.trim();
+    if (trimmed.length < 2 || trimmed.length > 80) {
+      next.name = "Enter a name between 2 and 80 characters.";
+    }
+    if (!goal) {
+      next.goal = "Select a main goal.";
     }
     setErrors(next);
+    if (next.name) {
+      document.getElementById(`${idPrefix}-name`)?.focus();
+    } else if (next.goal) {
+      document.getElementById(`${idPrefix}-goal-0`)?.focus();
+    }
     return Object.keys(next).length === 0;
   };
 
   return (
     <div>
-      <h3 className="font-serif text-xl font-medium text-ink">Your details</h3>
-      <p className="mt-1 text-sm text-ink/60">
-        We&apos;ll use these only in this browser preview — nothing is saved.
+      <p className="mb-4 text-sm text-stone">
+        Saved only in this browser for the demo.
       </p>
 
-      <div className="mt-5 space-y-5">
-        <div>
-          <label htmlFor="booking-name" className="field-label">
-            Name <span className="text-burgundy">*</span>
-          </label>
-          <input
-            id="booking-name"
-            name="name"
-            type="text"
-            autoComplete="name"
-            className="field-input"
-            value={name}
-            onChange={(e) => onChange({ name: e.target.value })}
-            aria-invalid={Boolean(errors.name)}
-            aria-describedby={errors.name ? "name-error" : undefined}
-          />
-          {errors.name && (
-            <p id="name-error" className="field-error" role="alert">
-              {errors.name}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <p id="goal-label" className="field-label">
-            Main goal <span className="text-burgundy">*</span>
+      <div>
+        <label className="field-label" htmlFor={`${idPrefix}-name`}>
+          Name
+        </label>
+        <input
+          id={`${idPrefix}-name`}
+          className="field-input"
+          value={name}
+          autoComplete="name"
+          aria-invalid={Boolean(errors.name)}
+          aria-describedby={
+            errors.name ? `${idPrefix}-name-error` : undefined
+          }
+          onChange={(e) => {
+            onChange({ name: e.target.value });
+            if (errors.name) setErrors((er) => ({ ...er, name: undefined }));
+          }}
+          onBlur={() => {
+            const trimmed = name.trim();
+            if (trimmed.length > 0 && (trimmed.length < 2 || trimmed.length > 80)) {
+              setErrors((er) => ({
+                ...er,
+                name: "Enter a name between 2 and 80 characters.",
+              }));
+            }
+          }}
+        />
+        {errors.name && (
+          <p id={`${idPrefix}-name-error`} className="field-error" role="alert">
+            {errors.name}
           </p>
-          <div
-            className="flex flex-wrap gap-2"
-            role="group"
-            aria-labelledby="goal-label"
-          >
-            {GOAL_CHIPS.map((chip) => {
-              const selected = goal === chip;
-              return (
-                <button
-                  key={chip}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => onChange({ goal: chip })}
-                  className={`min-h-11 rounded-sm px-3.5 text-sm transition ${
-                    selected
-                      ? "bg-burgundy text-white"
-                      : "bg-paper text-ink ring-1 ring-mist hover:ring-burgundy/40"
-                  }`}
-                >
-                  {chip}
-                </button>
-              );
-            })}
-          </div>
-          {errors.goal && (
-            <p className="field-error" role="alert">
-              {errors.goal}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <p id="contact-method-label" className="field-label">
-            Preferred contact <span className="text-burgundy">*</span>
-          </p>
-          <div
-            className="grid grid-cols-2 gap-2"
-            role="group"
-            aria-labelledby="contact-method-label"
-          >
-            {(
-              [
-                { id: "instagram", label: "Instagram DM" },
-                { id: "email", label: "Email" },
-              ] as const
-            ).map((method) => {
-              const selected = contactMethod === method.id;
-              return (
-                <button
-                  key={method.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() =>
-                    onChange({
-                      contactMethod: method.id,
-                      contactValue: "",
-                    })
-                  }
-                  className={`min-h-11 rounded-sm px-3 text-sm transition ${
-                    selected
-                      ? "bg-burgundy text-white"
-                      : "bg-paper text-ink ring-1 ring-mist hover:ring-burgundy/40"
-                  }`}
-                >
-                  {method.label}
-                </button>
-              );
-            })}
-          </div>
-          {errors.contactMethod && (
-            <p className="field-error" role="alert">
-              {errors.contactMethod}
-            </p>
-          )}
-        </div>
-
-        {contactMethod && (
-          <div>
-            <label htmlFor="booking-contact" className="field-label">
-              {contactMethod === "instagram"
-                ? "Instagram handle"
-                : "Email address"}{" "}
-              <span className="text-burgundy">*</span>
-            </label>
-            <input
-              id="booking-contact"
-              name="contact"
-              type={contactMethod === "email" ? "email" : "text"}
-              autoComplete={contactMethod === "email" ? "email" : "off"}
-              placeholder={
-                contactMethod === "instagram" ? "@yourhandle" : "you@example.com"
-              }
-              className="field-input"
-              value={contactValue}
-              onChange={(e) => onChange({ contactValue: e.target.value })}
-              aria-invalid={Boolean(errors.contactValue)}
-              aria-describedby={
-                errors.contactValue ? "contact-error" : undefined
-              }
-            />
-            {errors.contactValue && (
-              <p id="contact-error" className="field-error" role="alert">
-                {errors.contactValue}
-              </p>
-            )}
-          </div>
         )}
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <button type="button" className="btn-ghost" onClick={onBack}>
-          ← Back
+      <fieldset className="mt-5">
+        <legend className="field-label">Main goal</legend>
+        <div className="flex flex-wrap gap-2">
+          {GOAL_CHIPS.map((chip, i) => {
+            const selected = goal === chip;
+            return (
+              <button
+                key={chip}
+                id={`${idPrefix}-goal-${i}`}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => {
+                  onChange({ goal: chip });
+                  if (errors.goal) setErrors((er) => ({ ...er, goal: undefined }));
+                }}
+                className={`min-h-11 rounded-full px-3.5 text-sm transition ${
+                  selected
+                    ? "bg-burgundy text-bone"
+                    : "bg-white text-ink ring-1 ring-stone/15 hover:ring-burgundy/40"
+                }`}
+              >
+                {chip}
+              </button>
+            );
+          })}
+        </div>
+        {errors.goal && (
+          <p id={`${idPrefix}-goal-error`} className="field-error" role="alert">
+            {errors.goal}
+          </p>
+        )}
+      </fieldset>
+
+      <div className="mt-5">
+        <label className="field-label" htmlFor={`${idPrefix}-notes`}>
+          Notes <span className="font-normal text-stone">(optional)</span>
+        </label>
+        <textarea
+          id={`${idPrefix}-notes`}
+          className="field-input min-h-[6rem] resize-y"
+          maxLength={500}
+          value={notes}
+          aria-describedby={`${idPrefix}-notes-help ${idPrefix}-notes-count`}
+          onChange={(e) => onChange({ notes: e.target.value.slice(0, 500) })}
+        />
+        <div className="mt-1.5 flex flex-wrap items-start justify-between gap-2">
+          <p id={`${idPrefix}-notes-help`} className="text-xs text-stone">
+            Please don’t include sensitive medical information.
+          </p>
+          <p id={`${idPrefix}-notes-count`} className="text-xs tabular-nums text-stone">
+            {notes.length}/500
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-wrap justify-between gap-3">
+        <button type="button" className="btn-secondary text-ink" onClick={onBack}>
+          Back
         </button>
         <button
           type="button"
-          className="btn-primary"
+          className="btn-on-bone"
           onClick={() => {
             if (validate()) onNext();
           }}

@@ -9,25 +9,41 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        obsidian: {
+          DEFAULT: "#0B0B0D",
+          raised: "#121216",
+        },
+        bone: {
+          DEFAULT: "#F4F1EC",
+          muted: "#BDB6AE",
+        },
         burgundy: {
           DEFAULT: "#801416",
-          soft: "#9A2A2C",
+          hover: "#B01E22",
           deep: "#5C0E10",
         },
-        ink: "#1A1A1A",
-        paper: "#F7F4F1",
-        mist: "#E8E2DD",
-        charcoal: "#141414",
+        rose: "#E8B4B5",
+        ink: "#121212",
+        stone: "#57514C",
       },
       fontFamily: {
+        display: [
+          "Barlow Condensed",
+          "Arial Narrow",
+          "Helvetica Neue",
+          "sans-serif",
+        ],
         serif: ["Fraunces", "Georgia", "serif"],
         sans: ["Poppins", "system-ui", "sans-serif"],
       },
-      boxShadow: {
-        soft: "0 12px 40px rgba(26, 26, 26, 0.08)",
-      },
       maxWidth: {
-        site: "72rem",
+        site: "90rem",
+      },
+      letterSpacing: {
+        index: "0.14em",
+      },
+      boxShadow: {
+        soft: "0 18px 50px rgba(11, 11, 13, 0.18)",
       },
     },
   },

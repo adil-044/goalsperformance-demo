@@ -1,102 +1,162 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { asset } from "@/lib/basePath";
+import { gsap, registerGsap } from "@/lib/gsap";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { Magnet } from "./ui/Magnet";
+import { useBooking } from "@/context/BookingContext";
 
-interface HeroProps {
-  onBook: () => void;
-}
+export function Hero() {
+  const { openDrawer } = useBooking();
+  const root = useRef<HTMLElement>(null);
+  const reduced = usePrefersReducedMotion();
 
-export function Hero({ onBook }: HeroProps) {
-  const reduce = useReducedMotion();
-  // Only animate when we know reduced motion is off (null on SSR = show final state)
-  const shouldAnimate = reduce === false;
+  useEffect(() => {
+    registerGsap();
+    const el = root.current;
+    if (!el || reduced) return;
 
-  const fade = (delay: number) =>
-    shouldAnimate
-      ? {
-          initial: { opacity: 0, y: 18 },
-          animate: { opacity: 1, y: 0 },
-          transition: {
-            duration: 0.6,
-            ease: [0.22, 1, 0.36, 1] as const,
-            delay,
-          },
+    let cancelled = false;
+    const ctx = gsap.context(() => {
+      const media = el.querySelector<HTMLElement>("[data-hero-media]");
+      const eyebrow = el.querySelector<HTMLElement>("[data-hero-eyebrow]");
+      const badge = el.querySelector<HTMLElement>("[data-hero-badge]");
+      const lines = el.querySelectorAll<HTMLElement>("[data-hero-line]");
+      const sub = el.querySelector<HTMLElement>("[data-hero-sub]");
+      const ctas = el.querySelector<HTMLElement>("[data-hero-ctas]");
+
+      if (media) gsap.set(media, { scale: 1.12 });
+      gsap.set([eyebrow, badge, ...lines, sub, ctas].filter(Boolean), {
+        opacity: 0,
+        y: 24,
+      });
+      gsap.set(lines, { yPercent: 110, opacity: 0, y: 0 });
+
+      const run = async () => {
+        try {
+          await document.fonts.ready;
+        } catch {
+          /* ignore */
         }
-      : { initial: false };
+        if (cancelled) return;
+
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        if (media) {
+          tl.to(media, { scale: 1, duration: 1.6 }, 0);
+        }
+        tl.to(eyebrow, { opacity: 1, y: 0, duration: 0.6 }, 0.15);
+        if (badge) tl.to(badge, { opacity: 1, y: 0, duration: 0.6 }, 0.22);
+        tl.to(
+          lines,
+          { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.07 },
+          0.28,
+        );
+        tl.to(sub, { opacity: 1, y: 0, duration: 0.7 }, 0.55);
+        tl.to(ctas, { opacity: 1, y: 0, duration: 0.7 }, 0.65);
+      };
+      void run();
+    }, el);
+
+    return () => {
+      cancelled = true;
+      ctx.revert();
+    };
+  }, [reduced]);
 
   return (
     <section
+      ref={root}
       id="top"
-      className="relative isolate min-h-[min(100svh,52rem)] overflow-hidden bg-charcoal text-white"
+      className="relative isolate min-h-[100svh] overflow-hidden bg-obsidian text-bone"
     >
-      {/* Full-bleed hero image */}
       <div className="absolute inset-0 -z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          data-hero-media
           src={asset("/images/hero-gym.webp")}
-          alt="Dumbbell rack on the Goals Performance Centre gym floor"
-          className="photo-grade h-full w-full object-cover object-center"
+          alt="Dumbbell rack against the red wall at Goals Performance Centre"
+          width={1920}
+          height={1440}
+          fetchPriority="high"
+          className="photo-grade h-full w-full object-cover object-[72%_center] sm:object-center"
         />
+        {/* Layered scrim for razor-sharp text contrast */}
         <div
-          className="absolute inset-0 bg-gradient-to-r from-charcoal/92 via-charcoal/72 to-charcoal/35"
+          className="absolute inset-0 bg-gradient-to-r from-obsidian/[0.94] via-obsidian/75 to-obsidian/40 sm:via-obsidian/70 sm:to-obsidian/35"
           aria-hidden
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-transparent to-charcoal/30"
+          className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/20 to-obsidian/55"
+          aria-hidden
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 30% 60%, transparent 0%, rgba(11,11,13,0.55) 70%)",
+          }}
           aria-hidden
         />
       </div>
 
-      <div className="site-wrap flex min-h-[min(100svh,52rem)] flex-col justify-end px-5 pb-16 pt-24 sm:px-8 sm:pb-20 sm:pt-28 lg:px-10 lg:pb-24">
-        <div className="max-w-2xl">
-          <motion.p className="eyebrow text-[#E8B4B5]" {...fade(0.05)}>
-            Goals Performance Centre · Cambridge, ON
-          </motion.p>
+      <div className="site-wrap relative flex min-h-[100svh] flex-col justify-end pb-16 pt-28 sm:pb-20 sm:pt-32 lg:pb-24">
+        <div className="max-w-4xl">
+          <div className="flex flex-wrap items-center gap-3">
+            <p
+              data-hero-eyebrow
+              className="eyebrow !text-rose"
+            >
+              Goals Performance Centre · Cambridge, ON
+            </p>
+            <span
+              data-hero-badge
+              className="rounded-full border border-bone/30 px-2.5 py-1 text-[0.65rem] font-medium uppercase tracking-wider text-bone/85 xl:hidden"
+            >
+              Demo by Uptisement
+            </span>
+          </div>
 
-          <motion.h1
-            className="mt-4 font-serif text-[2rem] font-medium leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.35rem]"
-            {...fade(0.15)}
-          >
-            Metabolic &amp; body composition coaching, booked online in under a
-            minute.
-          </motion.h1>
+          <h1 className="mt-5 font-display text-[clamp(2.75rem,12vw,8.5rem)] font-extrabold uppercase leading-[0.88] tracking-tight">
+            <span className="block overflow-hidden">
+              <span data-hero-line className="block">
+                Coaching built
+              </span>
+            </span>
+            <span className="block overflow-hidden">
+              <span data-hero-line className="block">
+                around{" "}
+                <em className="font-serif text-[0.92em] font-medium italic normal-case tracking-normal text-bone">
+                  your assessment.
+                </em>
+              </span>
+            </span>
+          </h1>
 
-          <motion.p
-            className="mt-4 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base"
-            {...fade(0.25)}
+          <p
+            data-hero-sub
+            className="mt-5 max-w-xl text-base leading-relaxed text-bone/85 sm:text-lg"
           >
-            Work with Coach Marc St. Pierre on a plan built around your own
-            assessment. Pick a service and a time, and you&apos;re booked. No
-            forms that wait for a call back.
-          </motion.p>
+            Work with Coach Marc St. Pierre in Cambridge on metabolic health,
+            body composition and strength. Pick a service and a time, and book
+            online.
+          </p>
 
-          <motion.div
-            className="mt-7 flex flex-wrap items-center gap-4"
-            {...fade(0.35)}
-          >
-            <button type="button" onClick={onBook} className="btn-primary">
-              Book a time
-            </button>
-            <a href="#programs" className="btn-ghost text-white/85 hover:text-white">
+          <div data-hero-ctas className="mt-8 flex flex-wrap items-center gap-5">
+            <Magnet>
+              <button
+                id="hero-book-cta"
+                type="button"
+                className="btn-primary"
+                onClick={() => openDrawer({ source: "generic" })}
+              >
+                Book a time
+              </button>
+            </Magnet>
+            <a href="#programs" className="btn-ghost">
               See programs
             </a>
-          </motion.div>
-
-          <motion.ul
-            className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/15 pt-5 text-[0.7rem] uppercase tracking-[0.14em] text-white/65 sm:text-xs"
-            {...fade(0.45)}
-          >
-            <li>30+ years coaching</li>
-            <li aria-hidden className="hidden text-white/30 sm:inline">
-              ·
-            </li>
-            <li>10,000+ hormonal profiles</li>
-            <li aria-hidden className="hidden text-white/30 sm:inline">
-              ·
-            </li>
-            <li>Creator of Metabolic Mastery</li>
-          </motion.ul>
+          </div>
         </div>
       </div>
     </section>
